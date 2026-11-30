@@ -16,11 +16,11 @@ Canvas Extensions 是一个通用的 Figma 桌面端扩展注入器。主程序�
 
 | 预装扩展 | 独立版本 | 功能 |
 | --- | --- | --- |
-| [GIF 画布预览](modules/gif/README.md) | 0.2.11 | 在画布上预览 GIF，累加播放、停止所选，切换选择保留其他播放 |
+| [GIF 画布预览](modules/gif/README.md) | 0.2.13 | 点击 Preview 后读图并识别 GIF，累加播放、停止所选，切换选择保留其他播放 |
 | [纹理批量导出](modules/texture-export/README.md) | 0.2.8 | PNG 批量导出，16 倍数／二次幂尺寸、取整规则、命名前缀、手动尺寸和输出目录 |
 | [Box 九宫格填充](modules/box/README.md) | 0.1.7 | 图片填充中设置百分比／像素边距，保留边角并随对象尺寸重绘，支持恢复原图 |
 
-当前发行版为 **0.7.0**，内置 **SDK 2.6**。扩展独立编号。可选的 [SDK Playground](templates/sdk-playground/README.md) 演示面板、交互控件和挂载位置。
+当前发行包为 **0.7.0-r2**，管理器版本为 **0.7.0**，内置 **SDK 2.6**。扩展独立编号。可选的 [SDK Playground](templates/sdk-playground/README.md) 演示面板、交互控件和挂载位置。
 
 ### SDK Playground 面板示例
 
@@ -28,7 +28,7 @@ Canvas Extensions 是一个通用的 Figma 桌面端扩展注入器。主程序�
 
 ### 安装和使用
 
-1. 从 Release 下载 `CanvasExtensions-0.7.0-win-x64.exe`。Windows x64 自包含单文件，无需另装 .NET。
+1. 从 Release 下载 `CanvasExtensions-0.7.0-r2-win-x64.exe`。Windows x64 自包含单文件，无需另装 .NET。
 2. 打开程序，在扩展列表选择启用项。在“安装与诊断”确认 Figma 安装位置并检查兼容性。
 3. 有更新时，先保存设计并等待同步，再点击“应用扩展（注入）”。确认后管理器会结束全部 Figma 进程，应用成功后启动所选版本。
 4. 在 Figma 右侧属性栏使用扩展。成功安装后每次打开文档自动加载，管理器无需常驻。
@@ -41,7 +41,7 @@ Canvas Extensions 是一个通用的 Figma 桌面端扩展注入器。主程序�
 
 ### 扩展使用说明
 
-- **[GIF 画布预览](modules/gif/README.md)**：Preview 累加播放，Stop 停止所选；直接图片自动识别，容器按需识别。
+- **[GIF 画布预览](modules/gif/README.md)**：Preview 累加播放，Stop 停止所选；打开文件和切换选区只更新面板。点击 Preview 才会读取图片，包括所选容器中的图片。
 - **[纹理批量导出](modules/texture-export/README.md)**：设置尺寸、命名与目录，预览后批量输出 PNG。
 - **[Box 九宫格填充](modules/box/README.md)**：在图片 Fill 弹窗设置四边厚度，保留边角，尺寸变化重绘，支持恢复原图。
 
@@ -106,6 +106,8 @@ pwsh -File build-standalone.ps1
 Canvas Extensions is a general-purpose extension injector and manager for Figma Desktop on Windows. The host manages installation, backup/restore and module selection. A shared SDK supplies themed sidebar panels, composable controls, persistence, commands and cleanup.
 
 The three bundled extensions—GIF canvas preview, texture batch export and Box nine-slice fill—are ordinary directory modules. They are seeded into the same user extension folder and use the same manifest and SDK as third-party extensions. Existing local edits are preserved. Host and extension versions are independent.
+
+GIF Preview 0.2.13 reads images only when you click Preview.
 
 Download the standalone Windows x64 EXE from Releases. Select your Figma installation, save your design and wait for sync. When an update is pending, confirm Apply to close all Figma processes, apply the extensions and launch the selected version. Installed extensions load automatically; the manager does not need to stay running. Reapply after changing modules or when a Figma update replaces its application archive.
 

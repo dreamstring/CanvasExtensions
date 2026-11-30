@@ -1,6 +1,6 @@
 {
   "version": "0.7.0",
-  "tag": "v0.7.0",
-  "title": "Canvas Extensions 0.7.0",
-  "notes": "保存设计并等待同步后，确认应用更新即可关闭全部 Figma 进程、应用扩展并重新启动所选版本。修复了窗口关闭后后台进程仍使更新停在退出阶段的问题。\n\nSDK 2.6 增加响应式表单、集合、指针交互及已有面板的挂载接口。可选 SDK Playground 展示组合示例。随包提供 GIF 画布预览 0.2.11、纹理批量导出 0.2.8 和 Box 九宫格填充 0.1.7。已有用户扩展会保留。\n\nDownload CanvasExtensions-0.7.0-win-x64.exe for Windows x64. Save and sync before applying updates. The manager closes Figma processes, applies the changes and launches the selected version."
+  "tag": "v0.7.0-r2",
+  "title": "Canvas Extensions 0.7.0 · Rev.2",
+  "notes": "GIF 画布预览 0.2.13 将图片读取推迟到点击 **Preview**。打开文件、切换页面和切换选区只更新侧栏。点击 Preview 后识别所选图片及容器子层中的 GIF，并累加播放。Stop 可以停止所选预览。\n\nWindows x64 独立包：CanvasExtensions-0.7.0-r2-win-x64.exe。管理器版本为 0.7.0。已有安装会保留本地扩展；若管理器仍显示旧版 GIF，请用本次源码包中的 modules/gif 更新用户扩展目录中的 gif，重新扫描，保存并同步文档后应用扩展。\n\nGIF Preview reads image data only when you invoke Preview. Existing installations can update their gif module from this release’s source archive, rescan and reapply.\n\n[GIF 使用说明](https://github.com/dreamstring/CanvasExtensions/blob/v0.7.0-r2/modules/gif/README.md) · [SDK 手册](https://github.com/dreamstring/CanvasExtensions/blob/v0.7.0-r2/SDK.md)"
 }

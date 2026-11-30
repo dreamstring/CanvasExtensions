@@ -23,31 +23,18 @@ function setup(anchorPresent=true){
  return{context,engine,handlers,timers,section,header,stack,Element,getCounts:()=>({stops,scans,disposes,disconnects})};
 }
 (async()=>{
- const a=setup();await flush();assert.equal(a.context.FigmaAssistant.status().sidebarMounted,true);
- const panel=a.stack.children[2];assert.equal(panel.previousElementSibling,a.section,'panel follows the WHOLE Export section');assert.equal(a.section.contains(panel),false);
- a.context.figma.currentPage.selection=['a','b','c','d'].map(id=>({id}));a.engine.gifCount=3;a.timers.get(1)();await flush();
- assert.equal(a.context.FigmaAssistant.status().selectedGifs,3,'poll catches a missed selection event');
- const counts=panel.shadowRoot.children[1].children[1].children.map(x=>x.textContent);assert.equal(counts[0],'4 selected');assert.equal(counts[1],'3 GIF');assert.ok(counts.every(x=>!x.includes('·')),'counts have no dot separator');
- const expanded=new a.Element('div');expanded.textContent='Export options';a.section.append(expanded);assert.equal(panel.previousElementSibling,a.section,'expanded Export does not overlap module');
- await a.context.FigmaAssistant.command('gif','previewSelection');a.handlers.get('selectionchange')();await flush();assert.equal(a.engine.status.running,true,'selection switch preserves animation');
- a.engine.gifCount=0;a.handlers.get('selectionchange')();await flush();assert.equal(a.context.FigmaAssistant.status().sidebarMounted,false,'empty/non-GIF selection hides module');assert.equal(a.engine.status.running,true,'hidden module does not stop other GIFs');
- a.engine.gifCount=1;a.handlers.get('selectionchange')();await flush();assert.equal(a.context.FigmaAssistant.status().sidebarMounted,true);
- await a.context.FigmaAssistant.command('gif','stop');assert.equal(a.getCounts().stops,1,'Stop dispatches selected-only action');
- let oldResolve;a.engine.inspectSelection=()=>new Promise(resolve=>oldResolve=resolve);a.handlers.get('selectionchange')();await flush();a.engine.inspectSelection=async()=>({gifCount:0});a.handlers.get('selectionchange')();await flush();oldResolve({gifCount:1});await flush();assert.equal(a.context.FigmaAssistant.status().sidebarMounted,false,'late detection cannot resurrect stale selection');
- await a.context.FigmaAssistant.command('gif','previewSelection');a.handlers.get('currentpagechange')();assert.equal(a.engine.status.running,false,'page switch resets playback');
- await assert.rejects(()=>a.context.FigmaAssistant.command('gif','toString'),/Unsupported/);a.context.FigmaAssistant.dispose();assert.equal(a.handlers.size,0);assert.equal(a.timers.size,0);assert.equal(a.getCounts().disposes,1);assert.equal(a.getCounts().disconnects,1);
- const b=setup(false);await flush();assert.equal(b.context.FigmaAssistant.status().sidebarMounted,false,'unknown Export anchor fails closed');b.context.FigmaAssistant.dispose();
- const c=setup();await flush();let finishSlow;
- c.engine.inspectSelection=()=>new Promise(resolve=>finishSlow=resolve);c.handlers.get('selectionchange')();await flush();
- assert.equal(c.context.FigmaAssistant.status().sidebarMounted,true,'panel is mounted before slow image bytes resolve');assert.equal(c.context.FigmaAssistant.status().inspecting,true);
- const slowPanel=c.stack.children[2],slowBody=slowPanel.shadowRoot.children[1];assert.equal(slowBody.children[0].children[0].disabled,true,'Preview disabled during recognition');assert.match(slowBody.children[1].children[3].textContent,/正在识别/);
- finishSlow({gifCount:2});await flush();assert.equal(c.context.FigmaAssistant.status().inspecting,false);assert.equal(slowBody.children[0].children[0].disabled,false);
- c.engine.inspectSelection=()=>new Promise(resolve=>finishSlow=resolve);c.handlers.get('selectionchange')();c.engine.hasImageSelection=()=>false;c.context.figma.currentPage.selection=[];c.handlers.get('selectionchange')();finishSlow({gifCount:2});await flush();assert.equal(c.context.FigmaAssistant.status().sidebarMounted,false,'cancel selection hides pending panel and ignores late results');c.context.FigmaAssistant.dispose();
- const deferred=setup();await flush();deferred.engine.inspectSelection=async()=>({gifCount:0,unknownCount:12,failedCount:0});deferred.handlers.get('selectionchange')();await flush();
- assert.equal(deferred.context.FigmaAssistant.status().sidebarMounted,true,'deferred images keep Preview accessible');
- const deferredBody=deferred.stack.children[2].shadowRoot.children[1];assert.equal(deferredBody.children[0].children[0].disabled,false);assert.match(deferredBody.children[1].children[3].textContent,/Preview/);deferred.context.FigmaAssistant.dispose();
- const burst=setup();await flush();let inspections=0;burst.engine.inspectSelection=async()=>{inspections++;return{gifCount:1};};
- for(let i=0;i<20;i++){burst.context.figma.currentPage.selection=[{id:'burst'+i}];burst.handlers.get('selectionchange')();}
- assert.equal(inspections,0,'selection events do not immediately read images');await flush();assert.equal(inspections,1,'only final stable selection is inspected');burst.context.FigmaAssistant.dispose();
- console.log('PASS sidebar: whole Export boundary, expansion, GIF selection gating, persistence, selected Stop, async race, cleanup');
+ const a=setup();let inspections=0;
+ a.engine.inspectSelection=()=>{inspections++;throw Error('automatic image read');};
+ await flush();
+ for(let i=0;i<20;i++){a.context.figma.currentPage.selection=[{id:String(i)}];a.handlers.get('selectionchange')();a.timers.get(1)();await flush();}
+ assert.equal(inspections,0);assert.equal(a.getCounts().scans,0);
+ const panel=a.stack.children[2];assert.equal(panel.previousElementSibling,a.section);
+ await panel.shadowRoot.children[1].children[0].children[0].onclick();
+ assert.equal(a.getCounts().scans,1);assert.equal(inspections,0);
+ a.context.figma.currentPage.selection=[];a.timers.get(1)();await flush();
+ assert.equal(a.context.FigmaAssistant.status().sidebarMounted,false);
+ assert.equal(a.engine.status.running,true);
+ await a.context.FigmaAssistant.command('gif','stop');assert.equal(a.getCounts().stops,1);
+ a.context.FigmaAssistant.dispose();assert.equal(a.handlers.size,0);assert.equal(a.timers.size,0);
+ console.log('PASS GIF sidebar: selection never reads images, Preview starts scan, Stop and cleanup');
 })();

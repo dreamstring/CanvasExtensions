@@ -4,7 +4,7 @@
 
 ## 概览
 
-版本 **0.2.11** · 模块 ID `gif` · 权限 `read-design`。与其他预装和外置扩展使用相同加载机制。
+版本 **0.2.13** · 模块 ID `gif` · 权限 `read-design`。与其他预装和外置扩展使用相同加载机制。
 
 ## 使用
 
@@ -12,7 +12,7 @@
 
 ## 参数与行为
 
-选区稳定 250ms 后自动识别，只读取直接选中的图片，不遍历容器子层。每次最多读取 8 张未缓存图片，串行读取，250ms 后不再启动新读取。容器及剩余图片点击 Preview 再识别。签名缓存复用；识别不启动动画。旧任务取消后，已经开始的完整图片读取无法强制中断。
+打开文件、切换页面、单选和多选都只更新面板。点击 Preview（或调用 previewSelection 命令）才会读取所选图片并检查 GIF 签名。选中容器时，此时才会扫描子层。普通图片会跳过。
 
 ## 数据与权限
 
@@ -27,14 +27,14 @@
 ## 开发
 
 - `engine.js`：签名、缓存、资源、播放和几何同步。
-- `sidebar.js`：侧栏、选区防抖、状态与命令。
+- `sidebar.js`：侧栏、选区状态、状态与命令。
 - `main.js`：模块注册。
 - 命令：`previewSelection`、`stop`；参阅 [SDK](../../SDK.md)。
 
 ## 验证
 
-运行 `npm test`。模拟编辑器覆盖读取预算、缓存、取消、防抖、累加播放、所选停止、坐标及资源清理；不代表所有 Figma 版本的性能实测。既有播放经用户实机验收，本次空闲优化通过自动回归测试。
+运行 `npm test`。侧栏回归用例连续切换 20 次选区，检查识别与扫描调用均为零，再点击 Preview 验证扫描启动。引擎用例覆盖累加播放、所选停止与资源清理。
 
 ## English
 
-Read-only GIF preview 0.2.11 uses browser overlays without changing design nodes. Preview adds animations; Stop affects the selection. Idle detection is debounced and bounded, while container descendants require Preview. Complex compositing is limited. Source files and validation scope are listed above.
+Read-only GIF preview 0.2.13 uses browser overlays without changing design nodes. Preview adds animations; Stop affects the selection. Opening a document and changing selections only update the panel. Only Preview reads images and scans selected containers. Complex compositing is limited. Source files and validation scope are listed above.
